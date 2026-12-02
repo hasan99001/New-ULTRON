@@ -1,4 +1,4 @@
-
+so
 name: Build ULTRON Android APK
 
 on:
@@ -18,6 +18,10 @@ jobs:
           java-version: "17"
 
       - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK Licenses
+        run: yes | sdkmanager --licenses
 
       - name: Install Android SDK
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
