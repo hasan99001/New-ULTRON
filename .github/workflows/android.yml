@@ -12,38 +12,52 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      # 1. Download repository files
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Setup Java 17
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
+      # 3. Setup Android SDK and accept licenses
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: platform-tools
 
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses
-
+      # 4. Install required Android SDK packages
       - name: Install Android SDK
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
 
-      - name: Setup Gradle
+      # 5. Extract ULTRON project ZIP
+      - name: Extract ULTRON ZIP
+        run: |
+          unzip -o ULTRON-Android-Phone-Build.zip -d .
+          echo "Checking project files..."
+          ls -la ULTRON-Android-Phone-Build/
+          ls -la ULTRON-Android-Phone-Build/app/
+
+      # 6. Install Gradle 8.9
+      - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Extract ULTRON ZIP
-        run: |
-          unzip -o ULTRON-Android-Phone-Build.zip -d .
-          ls -la ULTRON-Android-Phone-Build/app
-
+      # 7. Build Android APK
       - name: Build APK
         working-directory: ULTRON-Android-Phone-Build
-        run: gradle :app:assembleDebug
+        run: gradle --no-daemon :app:assembleDebug
 
+      # 8. Upload APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
